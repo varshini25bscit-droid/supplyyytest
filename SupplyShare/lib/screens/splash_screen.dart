@@ -5,7 +5,7 @@ import 'package:supplyshare/components/supplyshare_logo.dart';
 import 'package:supplyshare/navigation/app_routes.dart';
 import 'package:supplyshare/themes/app_colors.dart';
 
-/// Animated launch splash screen with automatic navigation to [AppRoutes.home].
+/// Animated launch splash screen with automatic navigation to [AppRoutes.onboarding].
 class SplashScreen extends StatefulWidget {
   const SplashScreen({
     super.key,
@@ -59,12 +59,12 @@ class _SplashScreenState extends State<SplashScreen>
 
     _controller.forward();
 
-    _navigationTimer = Timer(widget.navigationDelay, _navigateToHome);
+    _navigationTimer = Timer(widget.navigationDelay, _navigateToNext);
   }
 
-  void _navigateToHome() {
+  void _navigateToNext() {
     if (!mounted) return;
-    Navigator.of(context).pushReplacementNamed(AppRoutes.home);
+    Navigator.of(context).pushReplacementNamed(AppRoutes.onboarding);
   }
 
   @override
