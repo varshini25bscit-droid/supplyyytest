@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:supplyshare/app/theme/app_theme.dart';
 import 'package:supplyshare/core/constants/app_constants.dart';
-import 'package:supplyshare/features/home/presentation/home_screen.dart';
+import 'package:supplyshare/navigation/app_routes.dart';
+import 'package:supplyshare/themes/app_theme.dart';
 
 /// Root widget for the SupplyShare application.
 class SupplyShareApp extends StatelessWidget {
@@ -14,7 +14,8 @@ class SupplyShareApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
-      home: const HomeScreen(),
+      initialRoute: AppRoutes.home,
+      routes: AppRoutes.routes,
     );
   }
 }
