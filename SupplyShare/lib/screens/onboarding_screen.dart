@@ -76,7 +76,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   bool get _isLastPage => _currentPage == _pages.length - 1;
 
   void _completeOnboarding() {
-    Navigator.of(context).pushReplacementNamed(AppRoutes.home);
+    Navigator.of(context).pushReplacementNamed(AppRoutes.login);
   }
 
   void _handleNext() {

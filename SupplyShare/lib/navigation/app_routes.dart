@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:supplyshare/screens/home_screen.dart';
+import 'package:supplyshare/screens/login_screen.dart';
 import 'package:supplyshare/screens/onboarding_screen.dart';
 import 'package:supplyshare/screens/splash_screen.dart';
 
@@ -9,12 +10,14 @@ class AppRoutes {
 
   static const String splash = '/';
   static const String onboarding = '/onboarding';
+  static const String login = '/login';
   static const String home = '/home';
 
   /// Named routes registered in [MaterialApp].
   static Map<String, WidgetBuilder> get routes => <String, WidgetBuilder>{
         splash: (_) => const SplashScreen(),
         onboarding: (_) => const OnboardingScreen(),
+        login: (_) => const LoginScreen(),
         home: (_) => const HomeScreen(),
       };
 }
