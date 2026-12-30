@@ -5,9 +5,15 @@ import 'package:supplyshare/components/supplyshare_logo.dart';
 import 'package:supplyshare/screens/home_screen.dart';
 import 'package:supplyshare/screens/login_screen.dart';
 import 'package:supplyshare/screens/onboarding_screen.dart';
+import 'package:supplyshare/screens/register_screen.dart';
 import 'package:supplyshare/screens/splash_screen.dart';
+import 'package:supplyshare/services/auth_service.dart';
 
 void main() {
+  setUp(() {
+    AuthService.instance.resetForTest();
+  });
+
   testWidgets(
       'Splash -> Onboarding (Next/Get Started) -> LoginScreen -> HomeScreen',
       (WidgetTester tester) async {
@@ -105,9 +111,81 @@ void main() {
       'relief123',
     );
     await tester.tap(find.byKey(const Key('login_submit_button')));
-    await tester.pump(const Duration(milliseconds: 300));
     await tester.pumpAndSettle();
 
     expect(find.byType(HomeScreen), findsOneWidget);
+  });
+
+  testWidgets(
+      'RegisterScreen validates fields, stores account locally, and navigates to HomeScreen',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(const SupplyShareApp());
+    await tester.pump(const Duration(milliseconds: 2300));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Skip'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('login_to_register_button')));
+    await tester.pumpAndSettle();
+    expect(find.byType(RegisterScreen), findsOneWidget);
+
+    // Submit empty form to check validation
+    final submitBtn = find.byKey(const Key('register_submit_button'));
+    await tester.ensureVisible(submitBtn);
+    await tester.tap(submitBtn);
+    await tester.pump();
+    expect(find.text('Please enter your full name'), findsOneWidget);
+    expect(find.text('Please enter your email address'), findsOneWidget);
+    expect(find.text('Please enter your phone number'), findsOneWidget);
+    expect(find.text('Please enter a password'), findsOneWidget);
+    expect(find.text('Please confirm your password'), findsOneWidget);
+
+    // Fill valid registration details with mismatched password first
+    await tester.enterText(
+      find.byKey(const Key('register_name_field')),
+      'Maya Lin',
+    );
+    await tester.enterText(
+      find.byKey(const Key('register_email_field')),
+      'maya@supplyshare.org',
+    );
+    await tester.enterText(
+      find.byKey(const Key('register_phone_field')),
+      '+1 555 234 5678',
+    );
+    await tester.enterText(
+      find.byKey(const Key('register_password_field')),
+      'aid2026',
+    );
+    await tester.enterText(
+      find.byKey(const Key('register_confirm_password_field')),
+      'different',
+    );
+    await tester.ensureVisible(submitBtn);
+    await tester.tap(submitBtn);
+    await tester.pump();
+    expect(find.text('Passwords do not match'), findsOneWidget);
+
+    // Fix confirmation password and submit
+    await tester.enterText(
+      find.byKey(const Key('register_confirm_password_field')),
+      'aid2026',
+    );
+    await tester.ensureVisible(submitBtn);
+    await tester.tap(submitBtn);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(HomeScreen), findsOneWidget);
+    expect(AuthService.instance.currentUser?.email, 'maya@supplyshare.org');
+    expect(AuthService.instance.currentUser?.name, 'Maya Lin');
+    expect(AuthService.instance.currentUser?.phone, '+1 555 234 5678');
+
+    // Verify newly registered account can also authenticate via LoginService
+    final loginResult = await AuthService.instance.login(
+      email: 'maya@supplyshare.org',
+      password: 'aid2026',
+    );
+    expect(loginResult.success, isTrue);
   });
 }

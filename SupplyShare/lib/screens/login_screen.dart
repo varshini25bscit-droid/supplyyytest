@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:supplyshare/components/supplyshare_logo.dart';
 import 'package:supplyshare/navigation/app_routes.dart';
+import 'package:supplyshare/services/auth_service.dart';
 import 'package:supplyshare/themes/app_colors.dart';
 
 /// Premium login screen with email/password validation, visibility toggle,
@@ -59,10 +60,23 @@ class _LoginScreenState extends State<LoginScreen> {
     if (!isValid) return;
 
     setState(() => _isSubmitting = true);
-    await Future<void>.delayed(const Duration(milliseconds: 250));
+    final result = await AuthService.instance.login(
+      email: _emailController.text,
+      password: _passwordController.text,
+    );
     if (!mounted) return;
 
     setState(() => _isSubmitting = false);
+    if (!result.success) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(result.message ?? 'Sign in failed.'),
+          backgroundColor: AppColors.alertCrimson,
+        ),
+      );
+      return;
+    }
+
     Navigator.of(context).pushReplacementNamed(AppRoutes.home);
   }
 
@@ -247,6 +261,24 @@ class _LoginScreenState extends State<LoginScreen> {
                                   ),
                                 )
                               : const Text('Sign In'),
+                        ),
+                        const SizedBox(height: 12),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              'New to SupplyShare?',
+                              style: textTheme.bodyMedium,
+                            ),
+                            TextButton(
+                              key: const Key('login_to_register_button'),
+                              onPressed: () {
+                                Navigator.of(context)
+                                    .pushReplacementNamed(AppRoutes.register);
+                              },
+                              child: const Text('Create Account'),
+                            ),
+                          ],
                         ),
                       ],
                     ),
